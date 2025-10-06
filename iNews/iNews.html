@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iNews - 简洁新闻阅读</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* 简化头部 */
+        .simple-header {
+            background: linear-gradient(135deg, #f85959, #ff7b7b);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 新闻列表 */
+        .news-list {
+            padding: 15px;
+        }
+
+        .news-item {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .news-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .news-content {
+            flex: 1;
+        }
+
+        .news-title {
+            font-size: 17px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-meta {
+            display: flex;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .news-source {
+            margin-right: 15px;
+        }
+
+        .news-tag {
+            display: inline-block;
+            background-color: #f0f0f0;
+            color: #666;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-right: 8px;
+        }
+
+        .news-image {
+            width: 100%;
+            height: 180px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .image-placeholder {
+            text-align: center;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        /* 新闻详情页 */
+        .detail-page {
+            display: none;
+            background-color: #fff;
+            min-height: 100vh;
+        }
+
+        .detail-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            z-index: 10;
+        }
+
+        .back-btn {
+            font-size: 18px;
+            margin-right: 10px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .detail-title {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .detail-meta {
+            display: flex;
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .detail-content {
+            padding: 15px;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .detail-content p {
+            margin-bottom: 15px;
+        }
+
+        .detail-image {
+            width: 100%;
+            margin: 15px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            min-height: 200px;
+            position: relative;
+        }
+
+        .detail-image img {
+            width: 100%;
+            height: auto;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .related-news {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f5f5f5;
+        }
+
+        .related-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* 响应式设计 */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 750px;
+            }
+
+            .news-item {
+                display: flex;
+            }
+
+            .news-image {
+                width: 120px;
+                height: 90px;
+                margin-top: 0;
+                margin-left: 15px;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .container {
+                max-width: 970px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 首页 -->
+    <div id="home-page" class="container">
+        <header class="simple-header">
+            <div class="logo">iNews</div>
+            <div class="subtitle">专注优质新闻内容</div>
+        </header>
+
+        <main class="news-list">
+            <!-- 新闻列表会通过JavaScript动态生成 -->
+        </main>
+    </div>
+
+    <!-- 新闻详情页 -->
+    <div id="detail-page" class="detail-page">
+        <div class="detail-header">
+            <div class="back-btn" onclick="goBack()">← 返回</div>
+        </div>
+
+        <div class="detail-content">
+            <h1 class="detail-title" id="detail-title"></h1>
+            <div class="detail-meta">
+                <span id="detail-source"></span>
+                <span style="margin: 0 10px;">|</span>
+                <span id="detail-time"></span>
+            </div>
+
+            <div class="detail-image">
+                <div class="image-placeholder" id="detail-placeholder">新闻配图</div>
+                <img id="detail-img" src="" alt="" style="display: none;">
+            </div>
+
+            <div id="detail-text"></div>
+
+            <div class="related-news">
+                <h3 class="related-title">相关推荐</h3>
+                <div id="related-news-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟新闻数据 - 使用更稳定的图片链接
+        const newsData = [
+            {
+                id: 1,
+                title: "人工智能技术取得重大突破，新型AI模型可准确预测蛋白质结构",
+                source: "科技日报",
+                time: "2小时前",
+                category: "科技",
+                image: "https://picsum.photos/500/300?random=1",
+                content: `
+                    <p>近日，国际顶尖科研团队宣布在人工智能领域取得重大突破，成功开发出一种新型AI模型，能够准确预测蛋白质的三维结构。这一成果有望在药物研发、疾病治疗和生物技术领域产生深远影响。</p>
+
+                    <p>该研究团队由来自多个国家的科学家组成，他们利用深度学习技术训练了一个包含数亿参数的神经网络模型。经过测试，该模型在预测蛋白质结构方面的准确率达到了前所未有的水平，甚至超过了传统实验方法的精度。</p>
+
+                    <p>蛋白质是生命活动的主要承担者，其功能与其三维结构密切相关。准确预测蛋白质结构对于理解生命过程、开发新药物以及设计新型酶等具有重要意义。然而，由于蛋白质结构的复杂性，传统实验方法如X射线晶体学和冷冻电镜技术往往耗时且成本高昂。</p>
+
+                    <p>这项研究的负责人表示："我们的AI模型能够在几分钟内预测出蛋白质的精确结构，而传统方法可能需要数月甚至数年时间。这将大大加速新药研发进程，并为解决一些长期困扰人类的疾病提供新的可能性。"</p>
+
+                    <p>该团队已经将这一技术应用于多个实际案例中，包括预测与癌症、阿尔茨海默病等疾病相关的蛋白质结构，并取得了令人鼓舞的结果。研究人员相信，随着技术的进一步完善，AI将在生命科学领域发挥越来越重要的作用。</p>
+
+                    <p>业内专家评价称，这一突破代表了计算生物学和人工智能交叉领域的重要进展，有望开启精准医疗和个性化药物设计的新时代。</p>
+                `
+            },
+            {
+                id: 2,
+                title: "国家统计局发布最新经济数据，上半年GDP同比增长5.5%",
+                source: "财经网",
+                time: "3小时前",
+                category: "财经",
+                image: "https://picsum.photos/500/300?random=2",
+                content: `
+                    <p>国家统计局今日发布的数据显示，上半年国内生产总值（GDP）同比增长5.5%，比一季度加快1.0个百分点。分季度看，一季度同比增长4.5%，二季度增长6.3%。</p>
+
+                    <p>从生产角度看，服务业增长较快，接触型聚集型服务业明显改善。上半年，服务业增加值同比增长6.4%，比一季度加快1.0个百分点。其中，住宿和餐饮业，信息传输、软件和信息技术服务业，租赁和商务服务业生产指数分别增长15.5%、12.9%和10.1%。</p>
+
+                    <p>从需求角度看，消费拉动作用逐步增强。上半年，社会消费品零售总额同比增长8.2%，比一季度加快2.4个百分点。最终消费支出对经济增长的贡献率达到77.2%，明显高于去年。</p>
+
+                    <p>国家统计局新闻发言人表示，上半年国民经济恢复向好，高质量发展稳步推进。但也要看到，世界政治经济形势错综复杂，国内经济持续恢复发展的基础仍不稳固。下阶段，要着力扩大内需、提振信心、防范风险，不断推动经济运行持续好转。</p>
+                `
+            },
+            {
+                id: 3,
+                title: "国际奥委会宣布2032年奥运会主办城市，布里斯班成功获选",
+                source: "体育快讯",
+                time: "5小时前",
+                category: "体育",
+                image: "https://picsum.photos/500/300?random=3",
+                content: `
+                    <p>国际奥委会第138次全会今日在东京举行，会议通过投票决定，澳大利亚布里斯班成为2032年夏季奥运会和残奥会的主办城市。这是继1956年墨尔本和2000年悉尼之后，奥运会第三次在澳大利亚举办。</p>
+
+                    <p>布里斯班的申办方案以可持续性和遗产规划为核心，提出将大量使用现有和临时场馆，减少新建场馆的数量。根据计划，84%的场馆为现有或临时场馆，只有16%需要新建。</p>
+
+                    <p>国际奥委会主席在宣布结果时表示："布里斯班的提案符合《奥林匹克2020议程》和《奥林匹克2020+5议程》的改革精神，注重可持续性和成本效益，将为未来的奥运会树立新的标杆。"</p>
+
+                    <p>布里斯班市长在获选后表示："这是布里斯班和昆士兰州的伟大时刻，也是整个澳大利亚的骄傲。我们承诺将举办一届令人难忘的奥运会，为运动员、观众和所有参与者创造非凡的体验。"</p>
+
+                    <p>2032年布里斯班奥运会将于2032年7月23日至8月8日举行，残奥会将于2032年8月24日至9月5日举行。</p>
+                `
+            },
+            {
+                id: 4,
+                title: "科学家发现新型环保材料，可大幅降低塑料污染",
+                source: "环境科学",
+                time: "6小时前",
+                category: "环境",
+                image: "https://picsum.photos/500/300?random=4",
+                content: `
+                    <p>国际研究团队近日在《自然》杂志上发表论文，宣布开发出一种新型可生物降解材料，有望大幅减少塑料污染问题。这种材料由植物纤维素和甲壳素等天然高分子制成，具有与塑料相似的性能，但在自然环境中可在数月内完全降解。</p>
+
+                    <p>研究人员表示，这种新材料不仅具备传统塑料的强度、柔韧性和透明性，还具有良好的阻隔性能，可用于食品包装、日用品和医疗用品等多个领域。最重要的是，当它被丢弃后，可以在土壤或海洋环境中被微生物完全分解为水和二氧化碳，不会产生微塑料污染。</p>
+
+                    <p>该研究团队负责人介绍："我们通过特殊的分子设计，使这种材料在使用期间保持稳定，但一旦进入自然环境，就会在微生物作用下开始分解。分解过程不会产生任何有毒物质，是一种真正环保的替代材料。"</p>
+
+                    <p>目前，全球每年生产约4亿吨塑料，其中大部分最终进入垃圾填埋场或自然环境中，对生态系统造成严重威胁。这种新型环保材料的开发为解决塑料污染问题提供了新的希望。</p>
+
+                    <p>研究团队已与多家企业合作，计划在未来两年内实现该材料的规模化生产，并逐步替代传统塑料在包装领域的应用。</p>
+                `
+            },
+            {
+                id: 5,
+                title: "最新研究：每天适度运动可显著降低心血管疾病风险",
+                source: "健康时报",
+                time: "8小时前",
+                category: "健康",
+                image: "https://picsum.photos/500/300?random=5",
+                content: `
+                    <p>一项发表在《美国心脏病学会杂志》上的大规模研究显示，每天进行适度运动可以显著降低心血管疾病的风险。该研究跟踪调查了超过10万名成年人，时间跨度达10年。</p>
+
+                    <p>研究发现，与很少运动的人相比，每天进行30分钟中等强度运动（如快走、慢跑、游泳或骑自行车）的人，患冠心病的风险降低21%，中风风险降低17%，总体心血管疾病风险降低19%。</p>
+
+                    <p>研究还指出，运动的好处具有累积效应。即使无法一次性完成30分钟运动，将其分为几个较短的时间段（如每次10-15分钟）进行，同样能获得显著的健康益处。</p>
+
+                    <p>该研究的主要作者表示："我们的研究提供了强有力的证据，表明规律的中等强度运动是预防心血管疾病的有效策略。重要的是，这种运动强度对大多数人来说都是可行和安全的，不需要特殊的设备或场地。"</p>
+
+                    <p>心血管疾病是全球范围内的主要死亡原因，每年导致约1790万人死亡。专家建议，成年人每周应至少进行150分钟的中等强度有氧运动或75分钟的高强度有氧运动，以及两次肌肉强化活动。</p>
+
+                    <p>研究人员强调，除了运动外，保持健康的饮食、控制体重、不吸烟和限制饮酒也是预防心血管疾病的重要措施。</p>
+                `
+            },
+            {
+                id: 6,
+                title: "新能源汽车销量再创新高，市场占有率突破30%",
+                source: "汽车之家",
+                time: "10小时前",
+                category: "汽车",
+                image: "https://picsum.photos/500/300?random=6",
+                content: `
+                    <p>据中国汽车工业协会最新数据显示，今年上半年新能源汽车销量达到374.7万辆，同比增长44.1%，市场占有率达到28.3%。其中6月份单月销量更是创下历史新高，市场占有率首次突破30%。</p>
+
+                    <p>从品牌来看，比亚迪继续领跑市场，上半年销量达到125.56万辆，同比增长94.25%。特斯拉、蔚来、小鹏、理想等品牌也保持了高速增长态势。</p>
+
+                    <p>业内人士分析，新能源汽车市场快速增长主要得益于政策支持、技术进步和消费者接受度提高。各地推出的购车补贴、免费牌照等优惠政策有效刺激了消费需求。</p>
+
+                    <p>同时，充电基础设施的不断完善也为新能源汽车普及创造了有利条件。截至6月底，全国充电基础设施累计数量达到665.2万台，同比增长69.8%。</p>
+
+                    <p>专家预测，随着电池技术的进一步突破和成本的持续下降，新能源汽车的市场渗透率还将继续提升，预计到2025年有望达到50%左右。</p>
+                `
+            },
+            {
+                id: 7,
+                title: "我国成功发射遥感四十号卫星，用于国土资源监测",
+                source: "航天科技",
+                time: "12小时前",
+                category: "科技",
+                image: "https://picsum.photos/500/300?random=7",
+                content: `
+                    <p>今日上午9时22分，我国在酒泉卫星发射中心使用长征四号丙运载火箭，成功将遥感四十号卫星发射升空，卫星顺利进入预定轨道，发射任务获得圆满成功。</p>
+
+                    <p>遥感四十号卫星主要用于开展国土资源普查、农作物估产、城市规划、防灾减灾等领域，为国家经济建设和社会发展提供空间信息支持。</p>
+
+                    <p>该卫星搭载了高分辨率多光谱相机、红外相机等多种遥感设备，具备全天时、全天候的对地观测能力。卫星设计寿命8年，将为我国遥感卫星星座增添重要一员。</p>
+
+                    <p>此次任务是长征系列运载火箭的第487次飞行，也是今年我国第32次航天发射。中国航天科技集团有限公司表示，今年还将完成多项重大航天任务，包括载人航天、月球探测等。</p>
+
+                    <p>近年来，我国航天事业快速发展，在轨运行应用卫星数量超过300颗，构建了较为完善的卫星应用体系，为国民经济各领域提供了有力支撑。</p>
+                `
+            },
+            {
+                id: 8,
+                title: "全球首座第四代核电站商运投产，发电效率提升30%",
+                source: "能源观察",
+                time: "14小时前",
+                category: "能源",
+                image: "https://picsum.photos/500/300?random=8",
+                content: `
+                    <p>全球首座第四代核能系统高温气冷堆核电站今日正式投入商业运行，标志着我国在先进核能技术领域取得重大突破。</p>
+
+                    <p>与传统核电站相比，第四代核电站具有更高的安全性、经济性和可持续性。该电站采用模块化设计，发电效率比第三代核电站提升30%以上，核燃料利用率提高20%。</p>
+
+                    <p>高温气冷堆具有固有安全性，在任何事故情况下都不会发生堆芯熔毁，消除了大规模放射性释放的可能性。同时，该技术还能提供高温工艺热，可用于核能制氢、区域供热等多元化应用。</p>
+
+                    <p>该核电站的建设历时8年，总投资约300亿元，装机容量20万千瓦，年发电量可达14亿千瓦时，可满足100万人口的年度用电需求。</p>
+
+                    <p>专家表示，第四代核能技术的商业化应用将为全球能源转型和碳中和目标实现提供重要技术支撑，未来有望成为清洁能源体系的重要组成部分。</p>
+                `
+            },
+            {
+                id: 9,
+                title: "我国科学家在量子计算领域取得重大突破",
+                source: "科学探索",
+                time: "16小时前",
+                category: "科技",
+                image: "https://picsum.photos/500/300?random=9",
+                content: `
+                    <p>我国科研团队在量子计算研究领域取得重大突破，成功研制出66量子比特的可编程超导量子计算原型机"祖冲之号"，在国际上首次实现"量子计算优越性"的里程碑目标。</p>
+
+                    <p>该研究成果今日在国际权威期刊《科学》上发表。研究团队通过高精度脉冲控制和读取技术，实现了对66个量子比特的相干操控，在随机线路采样任务上的计算速度比目前最快的超级计算机快百万亿倍。</p>
+
+                    <p>"祖冲之号"量子计算原型机的成功研制，标志着我国成为全球第二个实现"量子计算优越性"的国家，在量子计算研究领域达到国际领先水平。</p>
+
+                    <p>量子计算被认为是最具潜力的颠覆性技术之一，在密码分析、人工智能、药物设计、金融建模等领域具有广阔应用前景。实现"量子计算优越性"是量子计算发展的重要里程碑。</p>
+
+                    <p>研究团队表示，下一步将继续提升量子比特数量和质量，开发量子算法和应用，推动量子计算从实验室走向实际应用，为经济社会发展提供新动能。</p>
+                `
+            },
+            {
+                id: 10,
+                title: "全国多地迎来强降雨，各部门积极应对防汛工作",
+                source: "气象在线",
+                time: "18小时前",
+                category: "天气",
+                image: "https://picsum.photos/500/300?random=10",
+                content: `
+                    <p>受强对流天气影响，我国华北、东北等地近日出现强降雨过程，部分地区降雨量突破历史极值。各地各部门迅速行动，全力做好防汛救灾工作。</p>
+
+                    <p>中央气象台今日继续发布暴雨橙色预警，预计未来24小时，北京、天津、河北、山西、内蒙古等地部分地区有大到暴雨，局地有大暴雨，并伴有短时强降水、雷暴大风等强对流天气。</p>
+
+                    <p>国家防总办公室、应急管理部组织防汛专题视频会商调度，与中国气象局、水利部、自然资源部等部门联合会商研判雨情汛情发展态势，部署重点地区防汛抢险工作。</p>
+
+                    <p>各地迅速启动应急响应，加强水库、堤防等水利工程巡查防守，提前转移危险区群众，全力保障人民群众生命财产安全。截至目前，各地已累计转移群众12.3万人。</p>
+
+                    <p>气象部门提醒，近期强降雨过程频繁，公众需密切关注天气预报预警信息，避免前往山区、河道等危险区域，确保自身安全。</p>
+                `
+            }
+        ];
+
+        // 初始化新闻列表
+        function initNewsList() {
+            const newsList = document.querySelector('.news-list');
+            newsList.innerHTML = '';
+
+            newsData.forEach(news => {
+                const newsItem = document.createElement('div');
+                newsItem.className = 'news-item';
+                newsItem.onclick = () => showDetail(news.id);
+
+                newsItem.innerHTML = `
+                    <div class="news-content">
+                        <h3 class="news-title">${news.title}</h3>
+                        <div class="news-meta">
+                            <span class="news-source">${news.source}</span>
+                            <span style="margin: 0 5px;">·</span>
+                            <span class="news-time">${news.time}</span>
+                        </div>
+                        <div>
+                            <span class="news-tag">${news.category}</span>
+                        </div>
+                    </div>
+                    <div class="news-image">
+                        <div class="image-placeholder">${news.category}新闻</div>
+                        <img src="${news.image}" alt="${news.title}"
+                             onload="this.style.display='block'; this.previousElementSibling.style.display='none'"
+                             onerror="this.style.display='none'">
+                    </div>
+                `;
+
+                newsList.appendChild(newsItem);
+            });
+        }
+
+        // 显示新闻详情
+        function showDetail(id) {
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('detail-page').style.display = 'block';
+
+            const news = newsData.find(item => item.id === id);
+            document.getElementById('detail-title').textContent = news.title;
+            document.getElementById('detail-source').textContent = news.source;
+            document.getElementById('detail-time').textContent = news.time;
+
+            const detailImg = document.getElementById('detail-img');
+            const detailPlaceholder = document.getElementById('detail-placeholder');
+
+            detailImg.src = news.image;
+            detailImg.alt = news.title;
+            detailPlaceholder.textContent = `${news.category}新闻配图`;
+
+            // 重置图片状态
+            detailImg.style.display = 'none';
+            detailPlaceholder.style.display = 'flex';
+
+            // 图片加载成功时显示图片，失败时保持占位符
+            detailImg.onload = function() {
+                this.style.display = 'block';
+                detailPlaceholder.style.display = 'none';
+            };
+
+            detailImg.onerror = function() {
+                this.style.display = 'none';
+                detailPlaceholder.style.display = 'flex';
+            };
+
+            document.getElementById('detail-text').innerHTML = news.content;
+
+            // 显示相关新闻
+            showRelatedNews(news.category, id);
+        }
+
+        // 显示相关新闻
+        function showRelatedNews(category, currentId) {
+            const relatedContainer = document.getElementById('related-news-container');
+            relatedContainer.innerHTML = '';
+
+            // 获取同一分类的其他新闻（排除当前新闻）
+            const relatedNews = newsData.filter(item =>
+                item.category === category && item.id !== currentId
+            ).slice(0, 3);
+
+            if (relatedNews.length === 0) {
+                relatedContainer.innerHTML = '<p>暂无相关新闻</p>';
+                return;
+            }
+
+            relatedNews.forEach(news => {
+                const newsItem = document.createElement('div');
+                newsItem.className = 'news-item';
+                newsItem.onclick = () => showDetail(news.id);
+
+                newsItem.innerHTML = `
+                    <div class="news-content">
+                        <h3 class="news-title">${news.title}</h3>
+                        <div class="news-meta">
+                            <span class="news-source">${news.source}</span>
+                            <span style="margin: 0 5px;">·</span>
+                            <span class="news-time">${news.time}</span>
+                        </div>
+                    </div>
+                    <div class="news-image">
+                        <div class="image-placeholder">${news.category}</div>
+                        <img src="${news.image}" alt="${news.title}"
+                             onload="this.style.display='block'; this.previousElementSibling.style.display='none'"
+                             onerror="this.style.display='none'">
+                    </div>
+                `;
+
+                relatedContainer.appendChild(newsItem);
+            });
+        }
+
+        // 返回首页
+        function goBack() {
+            document.getElementById('detail-page').style.display = 'none';
+            document.getElementById('home-page').style.display = 'block';
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initNewsList);
+    </script>
+</body>
+</html>
